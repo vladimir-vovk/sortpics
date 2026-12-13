@@ -1,10 +1,10 @@
-<h1 align="center">
-Sortpics
-</h1>
-
 <p align="center">
 Group and sort photos and videos from the specified folder 📷
 </p>
+
+<h1 align="center">
+Sortpics
+</h1>
 
 ## Quick Start
 
