@@ -1,15 +1,19 @@
 <p align="center">
-Group and sort photos and videos from the <source> folder. 🖼️
+Group and sort photos and videos from the specified folder 📷
 </p>
 
 <h1 align="center">
 Sortpics
 </h1>
 
+Sortpics will create a new "<source>_<timestamp>" folder and
+group files inside it by month. All files will be renamed to
+their creation date.
+
 ## Quick Start
 
 1. Install [Node.js](https://nodejs.org/en/download/package-manager) or [Bun.sh](https://bun.sh/docs/installation).
-2. Run `npx menc` or `bunx menc`.
+2. Run `npx sortpics <folder-to-sort>` or `bunx sortpics <folder-to-sort>`.
 
 ## Usage
 
