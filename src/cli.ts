@@ -53,7 +53,7 @@ const getArgs = () => {
 const printHelp = () => {
 	const help = `Usage: sortpics [options] <source>
 
-Group and sort photos and videos from the <source> folder.
+Group and sort media files by creation date from the <source> folder.
 
   Sortpics will create a new "<source>_<timestamp>" folder and
 	group files inside it by month. All files will be renamed to
