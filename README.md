@@ -1,10 +1,6 @@
-<p align="center">
-Group and sort photos and videos from the specified folder 📷
-</p>
+# Sortpics
 
-<h1 align="center">
-Sortpics
-</h1>
+Group and sort media files by creation date 📷
 
 ## Quick Start
 
@@ -16,11 +12,11 @@ Sortpics
 ```
 Usage: sortpics [options] <source>
 
-Group and sort photos and videos from the <source> folder.
+Group and sort media files by creation date from the <source> folder.
 
   Sortpics will create a new "<source>_<timestamp>" folder and
-	group files inside it by month. All files will be renamed to
-	their creation date.
+  group files inside it by month. All files will be renamed to
+  their creation date.
 
 Arguments:
   source    source folder with unsorted photos and videos
