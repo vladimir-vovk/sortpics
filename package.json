@@ -1,0 +1,51 @@
+{
+	"name": "sortpics",
+	"type": "module",
+	"version": "1.0.0",
+	"description": "Group and sort photos by creation date",
+	"keywords": [
+		"photos",
+		"group by month",
+		"sort"
+	],
+	"bin": {
+		"sortpics": "./dist/cli.js"
+	},
+	"files": [
+		"dist",
+		"README.md"
+	],
+	"author": "Vladimir Vovk",
+	"homepage": "https://github.com/vladimir-vovk/sortpics",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/vladimir-vovk/sortpics.git"
+	},
+	"bugs": {
+		"url": "https://github.com/vladimir-vovk/sortpics/issues"
+	},
+	"license": "ISC",
+	"scripts": {
+		"dev": "tsx src/cli.ts",
+		"build": "tsc && tsc-alias",
+		"start": "node ./dist/cli.js",
+		"format": "pnpx @biomejs/biome format --write",
+		"lint-biome": "pnpx @biomejs/biome lint --write",
+		"lint-ts": "tsc --noEmit",
+		"lint": "pnpm lint-ts && pnpm lint-biome"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.10",
+		"@types/bun": "latest",
+		"tsc-alias": "^1.9.12",
+		"tsx": "^4.23.15",
+		"typescript": "^7"
+	},
+	"peerDependencies": {
+		"typescript": "^7"
+	},
+	"dependencies": {
+		"ansis": "^4.5.0",
+		"exiftool-vendored": "^39.5.0"
+	}
+}
