@@ -1,14 +1,10 @@
-<p align="center">
-Group and sort photos and videos from the specified folder 📷
-</p>
-
 <h1 align="center">
 Sortpics
 </h1>
 
-Sortpics will create a new "<source>_<timestamp>" folder and
-group files inside it by month. All files will be renamed to
-their creation date.
+<p align="center">
+Group and sort photos and videos from the specified folder 📷
+</p>
 
 ## Quick Start
 
