@@ -28,7 +28,7 @@ Arguments:
 Options:
   -v, --version   print version
   -h, --help      print help
-	--dry-run       simulate process (do not copy anything)
+  --dry-run       simulate process (do not copy anything)
 
 Examples:
   $ npx sortpics ./my-vacation-pics-from-iphone
