@@ -1,6 +1,6 @@
 import { blue, gray, green, red, yellow } from 'ansis'
 import { SPINNERS_CONFIG } from './spinners-config.js'
-import { random, tryCatchSync } from './utils.js'
+import { clearLine, cursorTo, random, tryCatchSync } from './utils.js'
 
 type Status = 'running' | 'success' | 'fail'
 
@@ -71,8 +71,7 @@ export class ProgressBar {
 		const spinnerChar = this.getSpinnerChar()
 
 		if (this.status === 'success') {
-			this.stream.clearLine(0)
-			this.stream.cursorTo(0)
+			clearLine(this.stream)
 			return ` ${spinnerChar}${prefix}`
 		}
 
@@ -168,7 +167,7 @@ export class ProgressBar {
 	}
 
 	render = () => {
-		this.stream.cursorTo(0)
+		cursorTo(this.stream)
 		this.stream.write(this.bar())
 	}
 
@@ -190,8 +189,7 @@ export class ProgressBar {
 		}
 
 		if (clear) {
-			this.stream.clearLine(0)
-			this.stream.cursorTo(0)
+			clearLine(this.stream)
 		}
 
 		// enable cursor

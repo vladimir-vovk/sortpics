@@ -63,6 +63,14 @@ export const sortPics = async ({ source, dryRun }: SortPicsArgs) => {
 	})
 
 	const sourcePath = resolve(source)
+	const isSourceExists = existsSync(sourcePath)
+	const isSourceDir = isSourceExists && fs.statSync(sourcePath).isDirectory()
+
+	if (!isSourceExists || !isSourceDir) {
+		log(`"${sourcePath}" folder not found`, { type: 'error' })
+		process.exit(1)
+	}
+
 	const dest = getDestPath({ sourcePath, dryRun })
 	const files = fs.readdirSync(sourcePath)
 

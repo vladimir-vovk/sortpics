@@ -36,6 +36,16 @@ export const errorEmoji = () => {
 	return random(emojies)
 }
 
+export const clearLine = (stream: typeof process.stdout) => {
+	// erase the entire line and move the cursor to column 0
+	stream.write('\x1B[2K\x1B[0G')
+}
+
+export const cursorTo = (stream: typeof process.stdout) => {
+	// move the cursor to column 0
+	stream.write('\x1B[0G')
+}
+
 type LogOptions = {
 	type: 'dryRun' | 'error' | 'success' | 'info' | 'debug' | 'raw'
 }

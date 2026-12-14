@@ -1,6 +1,6 @@
 import { green, red } from 'ansis'
 import { SPINNERS_CONFIG } from './spinners-config'
-import { random } from './utils'
+import { clearLine, random } from './utils'
 
 type Status = 'running' | 'success' | 'error'
 
@@ -53,8 +53,7 @@ export class Spinner {
 		}
 
 		if (clear) {
-			this.stream.clearLine(0)
-			this.stream.cursorTo(0)
+			clearLine(this.stream)
 			// enable cursor
 			this.stream.write('\x1B[?25h')
 			return
@@ -87,8 +86,7 @@ export class Spinner {
 	}
 
 	render = () => {
-		this.stream.clearLine(0)
-		this.stream.cursorTo(0)
+		clearLine(this.stream)
 
 		const text = this.text ? ` ${this.text}` : ''
 		this.stream.write(` ${this.getSymbol()}${text}`)

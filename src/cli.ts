@@ -1,7 +1,7 @@
+#!/usr/bin/env node
 import { parseArgs } from 'node:util'
 import pkg from '../package.json' with { type: 'json' }
 import { sortPics } from './sortpics'
-import type { Args } from './types'
 import { log } from './utils'
 
 const getArgs = () => {
