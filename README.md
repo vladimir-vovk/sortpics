@@ -1,6 +1,6 @@
-# Sortpics
+# Sortpics 📷
 
-Group and sort media files by creation date 📷
+Group and sort media files by creation date.
 
 ## Quick Start
 
