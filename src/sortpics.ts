@@ -1,5 +1,6 @@
 import fs, { existsSync, mkdirSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
+import { bold, yellow } from 'ansis'
 import { ProgressBar } from './progress-bar'
 import { Spinner } from './spinner'
 import type { Args } from './types'
@@ -69,14 +70,14 @@ export const sortPics = async ({ source, dryRun }: SortPicsArgs) => {
 	const groups: Groups = {}
 	const noDateGroupName = 'no-date'
 
-	const spinner = new Spinner('Collecting files info...')
+	const spinner = new Spinner('Reading files ...')
 	spinner.start()
 	let total = 0
 
 	for (const filename of files) {
 		total++
 		if (total % 50 === 0) {
-			spinner.update(`Collecting files info ${total}...`)
+			spinner.update(`Reading files ${bold(total)}...`)
 		}
 
 		const path = join(sourcePath, filename)
@@ -100,7 +101,7 @@ export const sortPics = async ({ source, dryRun }: SortPicsArgs) => {
 
 	for (const groupName in groups) {
 		const groupDest = join(dest, groupName)
-		mkdir({ path: groupDest, dryRun })
+		await mkdir({ path: groupDest, dryRun })
 
 		const filesWithDates =
 			groupName === noDateGroupName
@@ -115,11 +116,12 @@ export const sortPics = async ({ source, dryRun }: SortPicsArgs) => {
 
 			const { path, date } = filesWithDates?.[index] ?? {}
 			if (path && date) {
-				cp({ path, dest: groupDest, date, dryRun, index })
+				await cp({ path, dest: groupDest, date, dryRun, index })
 			}
 		}
 	}
 
-	bar.finish({ clear: true })
-	log(`${total} files sorted.`, { type: 'success' })
+	bar.stop({ clear: true })
+	log(`${bold(total)} files sorted → ${yellow(dest)}`, { type: 'success' })
+	log('')
 }

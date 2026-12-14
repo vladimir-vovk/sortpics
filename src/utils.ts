@@ -1,9 +1,9 @@
-import { execFile } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, statSync } from 'node:fs'
+import { existsSync, statSync } from 'node:fs'
+import { copyFile, mkdir as mkdirNode } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { exiftool, type Tags } from 'exiftool-vendored'
 
-const random = (array: (string | number)[]) => {
+export const random = (array: (string | number | any)[]) => {
 	const i = Math.floor(Math.random() * array.length)
 	return array[i]
 }
@@ -48,7 +48,7 @@ export const log = (message?: string, options?: LogOptions) => {
 		console.error(`  ${emoji} Error: ${message}`)
 	} else if (type === 'success') {
 		const emoji = happyEmoji()
-		console.log(`${emoji} ${message}`)
+		console.log(` ${emoji} ${message}`)
 	} else if (type === 'dryRun') {
 		console.log(`  * [dry run] ${message}`)
 	} else if (type === 'info') {
@@ -65,7 +65,7 @@ type MkdirArgs = {
 	dryRun: boolean
 }
 
-export const mkdir = ({ path, dryRun }: MkdirArgs) => {
+export const mkdir = async ({ path, dryRun }: MkdirArgs) => {
 	if (dryRun) {
 		log(`create dir ${path}`, { type: 'dryRun' })
 		return
@@ -76,7 +76,7 @@ export const mkdir = ({ path, dryRun }: MkdirArgs) => {
 	}
 
 	try {
-		mkdirSync(path)
+		await mkdirNode(path)
 	} catch (error) {
 		log(`can't create dir ${path}\n${error}`, { type: 'error' })
 		process.exit(2)
@@ -91,7 +91,7 @@ type CpArgs = {
 	index: number
 }
 
-export const cp = ({ path, dest, date, index, dryRun }: CpArgs) => {
+export const cp = async ({ path, dest, date, index, dryRun }: CpArgs) => {
 	const originalName = basename(path)
 	const extension = originalName.split('.').pop()
 	const filename = date
@@ -105,7 +105,7 @@ export const cp = ({ path, dest, date, index, dryRun }: CpArgs) => {
 	}
 
 	try {
-		copyFileSync(path, fullDest)
+		await copyFile(path, fullDest)
 	} catch (error) {
 		log(`can't copy ${path} -> ${fullDest}\n${error}`, { type: 'error' })
 		process.exit(2)

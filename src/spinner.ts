@@ -1,12 +1,17 @@
-type Status = 'running' | 'success' | 'error' | ''
+import { green, red } from 'ansis'
+import { SPINNERS_CONFIG } from './spinners-config'
+import { random } from './utils'
+
+type Status = 'running' | 'success' | 'error'
 
 type Stop = {
-  status: Status
-  text: string
+	status?: Status
+	text?: string
+	clear?: boolean
 }
 
 export class Spinner {
-  stream: typeof process.stdout
+	stream: typeof process.stdout
 	text: string
 	frames: string[]
 	interval: number
@@ -15,10 +20,11 @@ export class Spinner {
 	status: Status
 
 	constructor(text: string) {
+		const { frames, interval } = random(SPINNERS_CONFIG)
 		this.stream = process.stdout
 		this.text = text
-		this.frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']
-		this.interval = 80
+		this.frames = frames
+		this.interval = interval
 		this.index = 0
 		this.intervalId = null
 		this.status = 'running'
@@ -40,25 +46,32 @@ export class Spinner {
 	}
 
 	stop = (args?: Stop) => {
-    const { status, text } = args ?? { status: '', text: '' }
-		this.status = status
-
-    if (text !== undefined) {
-      this.text = text
-    }
+		const { status, text, clear } = args ?? { clear: true }
 
 		if (this.intervalId) {
 			clearInterval(this.intervalId)
 		}
 
-		this.render()
+		if (clear) {
+			this.stream.clearLine(0)
+			this.stream.cursorTo(0)
+			// enable cursor
+			this.stream.write('\x1B[?25h')
+			return
+		}
 
+		if (status) {
+			this.status = status
+		}
+
+		if (text !== undefined) {
+			this.text = text
+		}
+
+		this.render()
 		// enable cursor
 		this.stream.write('\x1B[?25h')
-
-		if (this.text) {
-			this.stream.write('\n')
-		}
+		this.stream.write('\n')
 	}
 
 	update = (text: string) => {
@@ -66,12 +79,10 @@ export class Spinner {
 	}
 
 	getSymbol = () => {
-		if (!this.status) {
-			return ''
-		} else if (this.status === 'running') {
-			return this.frames[this.index]
+		if (this.status === 'running') {
+			return green`${this.frames[this.index]}`
 		} else {
-			return this.status === 'success' ? '✔' : '✖'
+			return this.status === 'success' ? green`✔` : red`✖`
 		}
 	}
 
@@ -79,10 +90,7 @@ export class Spinner {
 		this.stream.clearLine(0)
 		this.stream.cursorTo(0)
 
-		if (!this.text) {
-			return
-		}
-
-		this.stream.write(`${this.getSymbol()} ${this.text}`)
+		const text = this.text ? ` ${this.text}` : ''
+		this.stream.write(` ${this.getSymbol()}${text}`)
 	}
 }

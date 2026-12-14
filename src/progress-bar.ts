@@ -1,12 +1,12 @@
-import { blue, gray, green, yellow } from 'ansis'
-import { tryCatchSync } from './utils.js'
+import { blue, gray, green, red, yellow } from 'ansis'
+import { SPINNERS_CONFIG } from './spinners-config.js'
+import { random, tryCatchSync } from './utils.js'
 
 type Status = 'running' | 'success' | 'fail'
 
 type Constructor = {
-	current?: number
+	value?: number
 	total?: number
-	onComplete?: () => void
 	barSize?: number
 	prefix?: string
 }
@@ -14,53 +14,69 @@ type Constructor = {
 type Stop = {
 	clear?: boolean
 	status?: Status
+	prefix?: string
 }
 
-type Finish = {
-	clear?: boolean
-	info?: string
-	prefix?: string
+type Spinner = {
+	frames: string[]
+	interval: number
+	index: number
+	intervalId: null | NodeJS.Timeout
 }
 
 export class ProgressBar {
 	stream: typeof process.stdout
 	barSize: number
-	current: number
+	value: number
 	total: number
-	onComplete?: () => void
 	etaData: { value: number; time: number }[]
 	prefix: string
-	info: string
 	status: Status
+	spinner: Spinner
 
 	constructor(args?: Constructor) {
-		const { current, total, onComplete, barSize, prefix } = args ?? {}
+		const { value, total, barSize, prefix } = args ?? {}
 		this.stream = process.stdout
 		this.barSize = barSize ?? 30
-		this.current = current ?? 0
+		this.value = value ?? 0
 		this.total = total ?? 100
-		this.onComplete = onComplete
 		this.etaData = [] // the data to calculate eta { value, time }
 		this.prefix = prefix ?? ''
-		this.info = ''
 		this.status = 'running' // success, fail
+
+		const { frames, interval } = random(SPINNERS_CONFIG)
+		this.spinner = {
+			frames,
+			interval,
+			index: 0,
+			intervalId: null,
+		}
 	}
 
 	percent = () => {
-		const v = Math.floor((this.current / this.total) * 100)
+		const v = Math.floor((this.value / this.total) * 100)
 		return Number.isNaN(v) || v === Infinity || v === -Infinity ? '--' : v
+	}
+
+	getSpinnerChar = () => {
+		if (this.status === 'running') {
+			return green(this.spinner.frames[this.spinner.index])
+		} else {
+			return this.status === 'success' ? green('✔') : red('✖')
+		}
 	}
 
 	bar = () => {
 		const prefix = this.prefix ? ` ${this.prefix}` : ''
+		const spinnerChar = this.getSpinnerChar()
 
 		if (this.status === 'success') {
 			this.stream.clearLine(0)
 			this.stream.cursorTo(0)
-			return ` ${prefix} ${this.info}`
+			return ` ${spinnerChar}${prefix}`
 		}
 
-		const p = Math.floor((this.current / this.total) * this.barSize)
+		const p = Math.floor((this.value / this.total) * this.barSize)
 		const progress = Number.isNaN(p) || p === Infinity || p < 0 ? 0 : p
 		const isDone = progress === this.barSize
 
@@ -84,7 +100,7 @@ export class ProgressBar {
 		const percent = yellow`${String(this.percent()).padStart(3, ' ')}%`
 		const eta = blue`${this.formatEta()}`
 
-		return ` ${prefix} ${bar} ${percent} ${eta}`
+		return ` ${spinnerChar}${prefix} ${bar} ${percent} ${eta}`
 	}
 
 	addEtaData = (value: number) => {
@@ -139,6 +155,16 @@ export class ProgressBar {
 		this.stream.write('\x1B[?25l')
 		this.addEtaData(0)
 		this.render()
+
+		this.spinner.intervalId = setInterval(() => {
+			if (this.spinner.index === this.spinner.frames.length - 1) {
+				this.spinner.index = 0
+			} else {
+				this.spinner.index++
+			}
+
+			this.render()
+		}, this.spinner.interval)
 	}
 
 	render = () => {
@@ -147,13 +173,21 @@ export class ProgressBar {
 	}
 
 	set = (value: number) => {
-		this.current = value
+		this.value = value
 		this.render()
 		this.addEtaData(value)
 	}
 
 	stop = (args?: Stop) => {
-		const { clear } = args ?? {}
+		const { clear, prefix } = args ?? {}
+
+		if (prefix) {
+			this.prefix = prefix
+		}
+
+		if (this.spinner.intervalId) {
+			clearInterval(this.spinner.intervalId)
+		}
 
 		if (clear) {
 			this.stream.clearLine(0)
@@ -163,20 +197,5 @@ export class ProgressBar {
 		// enable cursor
 		this.stream.write('\x1B[?25h')
 		// this.stream.write('\n')
-	}
-
-	finish = ({ clear, info = '', prefix = '' }: Finish) => {
-		this.info = info
-		this.prefix = prefix
-
-		if (clear) {
-			this.stop({ clear, status: 'success' })
-			return
-		}
-
-		this.set(this.total)
-		this.stop({ status: 'success' })
-
-		this.onComplete?.()
 	}
 }
