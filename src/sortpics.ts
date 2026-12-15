@@ -1,4 +1,5 @@
-import fs, { existsSync, mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, statSync } from 'node:fs'
+import { readdir } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { bold, yellow } from 'ansis'
 import { ProgressBar } from './progress-bar'
@@ -44,6 +45,46 @@ const getDestPath = ({ sourcePath, dryRun }: GetDestPathArgs) => {
 	return destPath
 }
 
+type ReadDir = {
+	dir: string
+	spinner: Spinner
+	groups: Groups
+}
+
+const readDir = async ({ dir, spinner, groups }: ReadDir) => {
+	let total = 0
+	const ignoreFiles = ['.DS_Store']
+	const files = await readdir(dir)
+
+	for (const filename of files) {
+		if (ignoreFiles.includes(filename)) {
+			continue
+		}
+
+		total++
+		if (total % 50 === 0) {
+			spinner.update(`Reading files ${bold(total)}...`)
+		}
+
+		const path = join(dir, filename)
+
+		if (statSync(path).isDirectory()) {
+			total += await readDir({ dir: path, spinner, groups })
+		} else {
+			const date = await getCreatedDate(path)
+			const group = getYearMonth(date)
+
+			if (!groups[group]) {
+				groups[group] = []
+			}
+
+			groups[group].push({ date, path })
+		}
+	}
+
+	return total
+}
+
 type Groups = {
 	[group: string]: Array<{
 		date: string
@@ -64,7 +105,7 @@ export const sortPics = async ({ source, dryRun }: SortPicsArgs) => {
 
 	const sourcePath = resolve(source)
 	const isSourceExists = existsSync(sourcePath)
-	const isSourceDir = isSourceExists && fs.statSync(sourcePath).isDirectory()
+	const isSourceDir = isSourceExists && statSync(sourcePath).isDirectory()
 
 	if (!isSourceExists || !isSourceDir) {
 		log(`"${sourcePath}" folder not found`, { type: 'error' })
@@ -72,7 +113,6 @@ export const sortPics = async ({ source, dryRun }: SortPicsArgs) => {
 	}
 
 	const dest = getDestPath({ sourcePath, dryRun })
-	const files = fs.readdirSync(sourcePath)
 
 	// { '2026-01': [{date, path}, ...], '2026-02': [{date, path}, ...], ... }
 	const groups: Groups = {}
@@ -80,25 +120,8 @@ export const sortPics = async ({ source, dryRun }: SortPicsArgs) => {
 
 	const spinner = new Spinner('Reading files ...')
 	spinner.start()
-	let total = 0
 
-	for (const filename of files) {
-		total++
-		if (total % 50 === 0) {
-			spinner.update(`Reading files ${bold(total)}...`)
-		}
-
-		const path = join(sourcePath, filename)
-		const date = await getCreatedDate(path)
-		const group = date ? getYearMonth(date) : noDateGroupName
-
-		if (!Array.isArray(groups[group])) {
-			groups[group] = []
-		}
-
-		groups[group].push({ date, path })
-	}
-
+	const total = await readDir({ dir: sourcePath, spinner, groups })
 	spinner.stop()
 
 	let i = 0

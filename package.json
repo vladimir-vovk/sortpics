@@ -1,7 +1,7 @@
 {
 	"name": "sortpics",
 	"type": "module",
-	"version": "1.1.4",
+	"version": "1.2.1",
 	"description": "Group and sort media files by creation date",
 	"keywords": [
 		"photos",
@@ -33,7 +33,8 @@
 		"format": "pnpx @biomejs/biome format --write",
 		"lint-biome": "pnpx @biomejs/biome lint --write",
 		"lint-ts": "tsc --noEmit",
-		"lint": "pnpm lint-ts && pnpm lint-biome"
+		"lint": "pnpm lint-ts && pnpm lint-biome",
+		"publish": "pnpm lint && pnpm build && npm publish"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.10",
