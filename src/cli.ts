@@ -22,6 +22,11 @@ const getArgs = () => {
 					type: 'boolean',
 					default: false,
 				},
+				'group-by-months': {
+					type: 'boolean',
+					short: 'm',
+					default: false,
+				},
 			},
 			strict: true,
 			allowPositionals: true,
@@ -41,12 +46,14 @@ const getArgs = () => {
 	const version = Boolean(values.version)
 	const help = Boolean(values.help)
 	const dryRun = Boolean(values['dry-run'])
+	const groupByMonth = Boolean(values['group-by-months'])
 
 	return {
 		version,
 		help,
 		dryRun,
 		source,
+		groupByMonth,
 	}
 }
 
@@ -63,9 +70,10 @@ Arguments:
   source    source folder with unsorted photos and videos
 
 Options:
-  -v, --version   print version
-  -h, --help      print help
-  --dry-run       simulate process (do not copy anything)
+  -v, --version      print version
+  -h, --help         print help
+  --dry-run          simulate process (do not copy anything)
+  --group-by-months  group files by month (default by day)
 
 Examples:
   $ npx sortpics ./my-vacation-pics-from-iphone
@@ -74,7 +82,7 @@ Examples:
 }
 
 const main = async () => {
-	const { version, help, source, dryRun } = getArgs()
+	const { version, help, source, dryRun, groupByMonth } = getArgs()
 
 	if (version) {
 		console.log(`sortpics ${pkg.version}`)
@@ -91,7 +99,7 @@ const main = async () => {
 		process.exit(1)
 	}
 
-	await sortPics({ source, dryRun })
+	await sortPics({ source, dryRun, groupByMonth })
 }
 
 main()

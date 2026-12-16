@@ -33,8 +33,7 @@
 		"format": "pnpx @biomejs/biome format --write",
 		"lint-biome": "pnpx @biomejs/biome lint --write",
 		"lint-ts": "tsc --noEmit",
-		"lint": "pnpm lint-ts && pnpm lint-biome",
-		"publish": "pnpm lint && pnpm build && npm publish"
+		"lint": "pnpm lint-ts && pnpm lint-biome"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.10",

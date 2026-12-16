@@ -8,6 +8,7 @@ import type { Args } from './types'
 import {
 	cp,
 	getCreatedDate,
+	getDate,
 	getTimestamp,
 	getYearMonth,
 	log,
@@ -49,9 +50,10 @@ type ReadDir = {
 	dir: string
 	spinner: Spinner
 	groups: Groups
+	groupByMonth: boolean
 }
 
-const readDir = async ({ dir, spinner, groups }: ReadDir) => {
+const readDir = async ({ dir, spinner, groups, groupByMonth }: ReadDir) => {
 	let total = 0
 	const ignoreFiles = ['.DS_Store']
 	const files = await readdir(dir)
@@ -69,10 +71,10 @@ const readDir = async ({ dir, spinner, groups }: ReadDir) => {
 		const path = join(dir, filename)
 
 		if (statSync(path).isDirectory()) {
-			total += await readDir({ dir: path, spinner, groups })
+			total += await readDir({ dir: path, spinner, groups, groupByMonth })
 		} else {
 			const date = await getCreatedDate(path)
-			const group = getYearMonth(date)
+			const group = groupByMonth ? getYearMonth(date) : getDate(date)
 
 			if (!groups[group]) {
 				groups[group] = []
@@ -92,9 +94,13 @@ type Groups = {
 	}>
 }
 
-type SortPicsArgs = Pick<Args, 'source' | 'dryRun'>
+type SortPicsArgs = Pick<Args, 'source' | 'dryRun' | 'groupByMonth'>
 
-export const sortPics = async ({ source, dryRun }: SortPicsArgs) => {
+export const sortPics = async ({
+	source,
+	dryRun,
+	groupByMonth,
+}: SortPicsArgs) => {
 	process.on('SIGINT', () => {
 		// enable cursor
 		process.stdout.write('\x1B[?25h')
@@ -116,12 +122,16 @@ export const sortPics = async ({ source, dryRun }: SortPicsArgs) => {
 
 	// { '2026-01': [{date, path}, ...], '2026-02': [{date, path}, ...], ... }
 	const groups: Groups = {}
-	const noDateGroupName = 'no-date'
 
 	const spinner = new Spinner('Reading files ...')
 	spinner.start()
 
-	const total = await readDir({ dir: sourcePath, spinner, groups })
+	const total = await readDir({
+		dir: sourcePath,
+		spinner,
+		groups,
+		groupByMonth,
+	})
 	spinner.stop()
 
 	let i = 0
@@ -131,23 +141,31 @@ export const sortPics = async ({ source, dryRun }: SortPicsArgs) => {
 	}
 
 	for (const groupName in groups) {
-		const groupDest = join(dest, groupName)
-		await mkdir({ path: groupDest, dryRun })
+		const isSingleFile = groups[groupName]?.length === 1
 
-		const filesWithDates =
-			groupName === noDateGroupName
-				? groups[groupName]
-				: groups[groupName]?.sort((a, b) => (a.date > b.date ? 1 : -1))
-
-		for (let index = 0; index < (filesWithDates?.length ?? 0); index++) {
-			i++
-			if (!dryRun) {
-				bar.set((i / total) * 100)
-			}
-
-			const { path, date } = filesWithDates?.[index] ?? {}
+		if (isSingleFile) {
+			const { path, date } = groups[groupName]?.[0] ?? {}
 			if (path && date) {
-				await cp({ path, dest: groupDest, date, dryRun, index })
+				await cp({ path, dest, date, dryRun, index: -1 })
+			}
+		} else {
+			const groupDest = join(dest, groupName)
+			await mkdir({ path: groupDest, dryRun })
+
+			const sortedFiles = groups[groupName]?.sort((a, b) =>
+				a.date > b.date ? 1 : -1,
+			)
+
+			for (let index = 0; index < (sortedFiles?.length ?? 0); index++) {
+				i++
+				if (!dryRun) {
+					bar.set((i / total) * 100)
+				}
+
+				const { path, date } = sortedFiles?.[index] ?? {}
+				if (path && date) {
+					await cp({ path, dest: groupDest, date, dryRun, index })
+				}
 			}
 		}
 	}

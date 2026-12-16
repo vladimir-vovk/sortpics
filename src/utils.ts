@@ -3,6 +3,7 @@ import { copyFile, mkdir as mkdirNode } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { exiftool, type Tags } from 'exiftool-vendored'
 
+// biome-ignore lint/suspicious/noExplicitAny: the array could contain anything
 export const random = (array: (string | number | any)[]) => {
 	const i = Math.floor(Math.random() * array.length)
 	return array[i]
@@ -104,8 +105,9 @@ type CpArgs = {
 export const cp = async ({ path, dest, date, index, dryRun }: CpArgs) => {
 	const originalName = basename(path)
 	const extension = originalName.split('.').pop()
+	const fileIndex = index === -1 ? '' : `_${index + 1}`
 	const filename = date
-		? `${getDate(date)}_${index + 1}.${extension}`
+		? `${getDate(date)}${fileIndex}.${extension}`
 		: originalName
 	const fullDest = join(dest, filename)
 
@@ -137,10 +139,10 @@ export const getYearMonth = (date: string) => {
 	return `${year}-${month}`
 }
 
-export const getDate = (date: string) => {
+export const getDate = (date: string): string => {
 	const [datePart] = date.split('T')
 
-	return datePart
+	return datePart ?? 'no-date'
 }
 
 export const getImageCreatedDate = async (path: string) => {
@@ -189,6 +191,7 @@ export const getCreatedDate = async (path: string): Promise<string> => {
 	return birthtime
 }
 
+// biome-ignore lint/suspicious/noExplicitAny: fn could return anythign
 export const tryCatchSync = (fn: () => any) => {
 	try {
 		const data = fn()

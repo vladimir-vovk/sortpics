@@ -3,4 +3,5 @@ export type Args = {
 	help: boolean
 	dryRun: boolean
 	source: string
+	groupByMonth: boolean
 }
