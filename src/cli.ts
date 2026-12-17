@@ -22,7 +22,7 @@ const getArgs = () => {
 					type: 'boolean',
 					default: false,
 				},
-				'group-by-months': {
+				'group-by-month': {
 					type: 'boolean',
 					short: 'm',
 					default: false,
@@ -46,7 +46,7 @@ const getArgs = () => {
 	const version = Boolean(values.version)
 	const help = Boolean(values.help)
 	const dryRun = Boolean(values['dry-run'])
-	const groupByMonth = Boolean(values['group-by-months'])
+	const groupByMonth = Boolean(values['group-by-month'])
 
 	return {
 		version,
@@ -73,7 +73,7 @@ Options:
   -v, --version      print version
   -h, --help         print help
   --dry-run          simulate process (do not copy anything)
-  --group-by-months  group files by month (default by day)
+  --group-by-month   group files by month (default by day)
 
 Examples:
   $ npx sortpics ./my-vacation-pics-from-iphone
