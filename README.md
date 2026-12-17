@@ -2,7 +2,7 @@
 
 Group and sort media files by creation date.
 
-[Organize Your Media Files by Creation Date](https://dev.to/vladimirvovk/organize-your-media-files-by-creation-date-48l4)
+[Organize Your Media Files by Creation Date](https://vladimir.vovk.in/blog/sort-and-organize-your-media-files-by-creation-date/)
 
 <img src="./usage.gif" width="800"></img>
 
