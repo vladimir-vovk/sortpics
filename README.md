@@ -2,6 +2,8 @@
 
 Group and sort media files by creation date.
 
+[Organize Your Media Files by Creation Date](https://dev.to/vladimirvovk/organize-your-media-files-by-creation-date-48l4)
+
 ## Quick Start
 
 1. Install [Node.js](https://nodejs.org/en/download/package-manager) or [Bun.sh](https://bun.sh/docs/installation).
